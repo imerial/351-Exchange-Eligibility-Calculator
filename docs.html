@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>351 Exchange Eligibility Calculator — Documentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Georgia&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --text: #37352f;
+      --text-light: #6b7280;
+      --text-lighter: #9ca3af;
+      --bg: #ffffff;
+      --bg-gray: #f7f6f3;
+      --bg-blue: #e8f0fe;
+      --bg-yellow: #fef9e7;
+      --bg-green: #e6f4ea;
+      --bg-red: #fce8e6;
+      --bg-purple: #f3e8fd;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-light: #dbeafe;
+      --callout-blue: #d3e5ef;
+      --callout-yellow: #fbf3db;
+      --callout-green: #dbeddb;
+      --callout-red: #ffe2dd;
+      --callout-purple: #e8deee;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 96px 80px;
+    }
+
+    /* Cover */
+    .cover {
+      width: 100%;
+      height: 220px;
+      background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #475569 100%);
+      border-radius: 0 0 4px 4px;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 96px;
+    }
+    .cover-icon {
+      width: 78px;
+      height: 78px;
+      background: white;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      position: relative;
+      top: 39px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    .page-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-top: 56px;
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+    .page-subtitle {
+      font-size: 14px;
+      color: var(--text-lighter);
+      margin-bottom: 32px;
+    }
+
+    /* Headings */
+    h2 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 48px;
+      margin-bottom: 12px;
+      letter-spacing: -0.3px;
+    }
+    h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-top: 32px;
+      margin-bottom: 8px;
+    }
+
+    p { margin-bottom: 12px; font-size: 15px; }
+
+    /* Callout */
+    .callout {
+      display: flex;
+      gap: 12px;
+      padding: 16px 16px 16px 14px;
+      border-radius: 4px;
+      margin: 16px 0;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .callout-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+    .callout-blue { background: var(--callout-blue); }
+    .callout-yellow { background: var(--callout-yellow); }
+    .callout-green { background: var(--callout-green); }
+    .callout-red { background: var(--callout-red); }
+    .callout-purple { background: var(--callout-purple); }
+
+    /* Divider */
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 32px 0;
+    }
+
+    /* Lists */
+    ul, ol {
+      padding-left: 24px;
+      margin-bottom: 12px;
+      font-size: 15px;
+    }
+    li { margin-bottom: 6px; }
+
+    /* Code */
+    code {
+      background: rgba(135,131,120,0.15);
+      color: #eb5757;
+      padding: 2px 5px;
+      border-radius: 3px;
+      font-size: 13px;
+      font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+    th {
+      text-align: left;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-light);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+    }
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #f3f4f6;
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Diagram */
+    .diagram-container {
+      margin: 24px 0;
+      padding: 32px 24px;
+      background: var(--bg-gray);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .diagram {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0;
+      min-width: 700px;
+    }
+    .diagram-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 140px;
+      flex-shrink: 0;
+    }
+    .diagram-box {
+      width: 120px;
+      padding: 14px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .diagram-label {
+      font-size: 10px;
+      color: var(--text-lighter);
+      margin-top: 8px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .diagram-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 14px;
+      color: var(--text-lighter);
+      font-size: 20px;
+      flex-shrink: 0;
+      width: 40px;
+    }
+
+    .box-blue { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+    .box-purple { background: #e8deee; color: #6b21a8; border: 1px solid #d8b4fe; }
+    .box-amber { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .box-green { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+    .box-red { background: #ffe2dd; color: #991b1b; border: 1px solid #fca5a5; }
+    .box-slate { background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; }
+
+    /* Toggle */
+    details {
+      margin: 12px 0;
+      font-size: 15px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      padding: 4px 0;
+      list-style: none;
+    }
+    summary::before {
+      content: '\25B6';
+      display: inline-block;
+      margin-right: 8px;
+      font-size: 10px;
+      transition: transform 0.15s;
+    }
+    details[open] summary::before { transform: rotate(90deg); }
+    details > div { padding: 4px 0 4px 22px; }
+
+    /* Badge */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-green { background: #d1fae5; color: #065f46; }
+    .badge-red { background: #ffe2dd; color: #991b1b; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+
+    strong { font-weight: 600; }
+
+    /* Second diagram */
+    .flow-diagram {
+      margin: 24px 0;
+      padding: 32px 24px;
+      background: var(--bg-gray);
+      border-radius: 8px;
+    }
+    .flow-row {
+      display: flex;
+      align-items: stretch;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .flow-row:last-child { margin-bottom: 0; }
+    .flow-card {
+      flex: 1;
+      padding: 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .flow-card h4 {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .flow-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 768px) {
+      .page { padding: 24px 20px 60px; }
+      .cover { padding: 0 20px; height: 160px; }
+      .page-title { font-size: 28px; }
+      .diagram { flex-direction: column; align-items: center; min-width: auto; }
+      .diagram-arrow { transform: rotate(90deg); padding: 0; width: auto; height: 30px; }
+      .flow-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-icon">&#128200;</div>
+</div>
+
+<div class="page">
+
+  <h1 class="page-title">351 Exchange Eligibility Calculator</h1>
+  <p class="page-subtitle">Internal documentation &middot; Last updated February 2026</p>
+
+  <div class="callout callout-blue">
+    <span class="callout-icon">&#128161;</span>
+    <div>
+      <strong>What is this?</strong><br />
+      A web-based calculator that helps investors determine if their portfolio qualifies for a tax-free Section 351 exchange into an ETF, and estimates how much in capital gains taxes they can defer.
+    </div>
+  </div>
+
+  <hr />
+
+  <!-- ===== SECTION: WHAT IS A 351 EXCHANGE ===== -->
+  <h2>What is a Section 351 Exchange?</h2>
+
+  <p>Under IRS Section 351, investors can <strong>transfer appreciated stocks into a newly created ETF</strong> in exchange for ETF shares &mdash; without triggering capital gains taxes. Instead of selling (and paying tax on the gains), you swap your stocks for diversified ETF shares, and the tax bill is <strong>deferred</strong> until you eventually sell the ETF.</p>
+
+  <div class="callout callout-green">
+    <span class="callout-icon">&#9989;</span>
+    <div>
+      <strong>The benefit:</strong> You go from a concentrated stock position to a diversified ETF &mdash; without paying a penny in taxes today. Your original cost basis carries over to the new ETF shares.
+    </div>
+  </div>
+
+  <h3>Real-world example</h3>
+  <p>Sarah holds 1,000 shares of AAPL she bought at $50/share. Today it trades at $245. If she sells outright:</p>
+
+  <table>
+    <tr><th>Line Item</th><th style="text-align: right">Amount</th></tr>
+    <tr><td>Current Market Value</td><td style="text-align: right"><strong>$245,000</strong></td></tr>
+    <tr><td>Cost Basis (1,000 &times; $50)</td><td style="text-align: right">$50,000</td></tr>
+    <tr><td>Unrealized Gain</td><td style="text-align: right; color: #065f46"><strong>$195,000</strong></td></tr>
+    <tr><td>Capital Gains Tax @ 23.8%</td><td style="text-align: right; color: #991b1b"><strong>$46,410</strong></td></tr>
+  </table>
+
+  <p>With a 351 exchange, Sarah contributes her AAPL shares to the new ETF and receives ETF shares worth $245,000. She pays <strong>$0 in tax today</strong>. The $46,410 tax bill is deferred.</p>
+
+  <hr />
+
+  <!-- ===== SECTION: HOW THE CALCULATOR WORKS ===== -->
+  <h2>How the Calculator Works</h2>
+
+  <p>The calculator does two things:</p>
+  <ol>
+    <li><strong>Verifies diversification</strong> &mdash; checks if the portfolio meets IRS requirements (the 25/50 rule)</li>
+    <li><strong>Estimates tax deferral</strong> &mdash; calculates how much capital gains tax you avoid by doing a 351 exchange instead of selling</li>
+  </ol>
+
+  <!-- FLOW DIAGRAM -->
+  <div class="diagram-container">
+    <div class="diagram">
+      <div class="diagram-step">
+        <div class="diagram-box box-blue">Enter<br/>Holdings</div>
+        <div class="diagram-label">Input</div>
+      </div>
+      <div class="diagram-arrow">&rarr;</div>
+      <div class="diagram-step">
+        <div class="diagram-box box-purple">Calculate<br/>Gain per<br/>Position</div>
+        <div class="diagram-label">Cost vs Price</div>
+      </div>
+      <div class="diagram-arrow">&rarr;</div>
+      <div class="diagram-step">
+        <div class="diagram-box box-amber">ETF<br/>Look-Through<br/>Analysis</div>
+        <div class="diagram-label">Decompose</div>
+      </div>
+      <div class="diagram-arrow">&rarr;</div>
+      <div class="diagram-step">
+        <div class="diagram-box box-red">25/50<br/>Diversification<br/>Test</div>
+        <div class="diagram-label">IRS Rules</div>
+      </div>
+      <div class="diagram-arrow">&rarr;</div>
+      <div class="diagram-step">
+        <div class="diagram-box box-green">Tax Deferral<br/>Estimate &amp;<br/>Eligibility</div>
+        <div class="diagram-label">Result</div>
+      </div>
+    </div>
+  </div>
+
+  <hr />
+
+  <!-- ===== SECTION: INPUT FIELDS ===== -->
+  <h2>Input Fields</h2>
+
+  <p>For each holding, the user enters:</p>
+
+  <table>
+    <tr><th>Field</th><th>Description</th><th>Example</th></tr>
+    <tr><td><strong>Symbol</strong></td><td>Stock or ETF ticker</td><td>AAPL</td></tr>
+    <tr><td><strong>Shares</strong></td><td>Number of shares held</td><td>1,000</td></tr>
+    <tr><td><strong>Avg Cost $</strong></td><td>Original purchase price per share (cost basis)</td><td>$50.00</td></tr>
+    <tr><td><strong>Cur. Price $</strong></td><td>Today's market price per share</td><td>$245.00</td></tr>
+    <tr><td><strong>Type</strong></td><td>Stock or ETF (affects diversification calculation)</td><td>Stock</td></tr>
+    <tr><td><strong>Date</strong></td><td>Acquisition date (determines short-term vs long-term tax rate)</td><td>01/15/2020</td></tr>
+  </table>
+
+  <div class="callout callout-yellow">
+    <span class="callout-icon">&#9888;&#65039;</span>
+    <div>
+      <strong>Why both Avg Cost and Current Price?</strong><br />
+      The <em>difference</em> between them is the whole point. Avg Cost is what you paid. Current Price is what it's worth now. The gap = your unrealized gain = the tax you'd owe if you sold. A 351 exchange defers that tax.
+    </div>
+  </div>
+
+  <hr />
+
+  <!-- ===== SECTION: THE 25/50 RULE ===== -->
+  <h2>The 25/50 Diversification Rule</h2>
+
+  <p>The IRS requires that the contributed portfolio meets <strong>RIC diversification standards</strong> before a 351 exchange qualifies for tax-free treatment. This means:</p>
+
+  <table>
+    <tr>
+      <th>Rule</th>
+      <th>Requirement</th>
+      <th>What it means</th>
+    </tr>
+    <tr>
+      <td><span class="badge badge-blue">25% Rule</span></td>
+      <td>No single issuer &gt; 25% of total portfolio value</td>
+      <td>You can't have too much in one company</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-amber">50% Rule</span></td>
+      <td>Top 5 issuers combined &le; 50% of total portfolio value</td>
+      <td>You can't be concentrated in just a few names</td>
+    </tr>
+  </table>
+
+  <h3>ETF Look-Through</h3>
+
+  <p>If your portfolio holds ETFs (like SPY or QQQ), the IRS doesn't treat them as a single position. Instead, it <strong>looks through</strong> to the underlying stocks inside the ETF.</p>
+
+  <div class="callout callout-purple">
+    <span class="callout-icon">&#128270;</span>
+    <div>
+      <strong>Example:</strong> You hold $300,000 in SPY. Apple is 6.63% of SPY. Your effective Apple exposure = $300,000 &times; 6.63% = <strong>$19,890</strong>. If you also hold $50,000 in AAPL directly, your total Apple exposure is $69,890, and this combined figure is what gets tested against the 25% limit.
+    </div>
+  </div>
+
+  <p>The calculator has built-in holdings data for these ETFs:</p>
+
+  <table>
+    <tr><th>ETF</th><th>Name</th><th>Holdings</th></tr>
+    <tr><td><code>SPY</code></td><td>SPDR S&P 500 ETF Trust</td><td>504</td></tr>
+    <tr><td><code>QQQ</code></td><td>Invesco QQQ Trust</td><td>104</td></tr>
+    <tr><td><code>VOO</code></td><td>Vanguard S&P 500 ETF</td><td>518</td></tr>
+    <tr><td><code>VTI</code></td><td>Vanguard Total Stock Market ETF</td><td>3,525</td></tr>
+    <tr><td><code>IWM</code></td><td>iShares Russell 2000 ETF</td><td>1,945</td></tr>
+    <tr><td><code>DIA</code></td><td>SPDR Dow Jones Industrial Average ETF</td><td>30</td></tr>
+  </table>
+
+  <p>ETFs not in this list are treated as a single position (with a warning shown to the user).</p>
+
+  <hr />
+
+  <!-- ===== SECTION: TAX DEFERRAL CALCULATION ===== -->
+  <h2>Tax Deferral Calculation</h2>
+
+  <p>The tax deferral represents the <strong>capital gains tax you would owe if you sold</strong>, but instead get to defer by doing a 351 exchange. It's calculated per position:</p>
+
+  <div class="flow-diagram">
+    <div class="flow-row">
+      <div class="flow-card box-blue">
+        <h4><span class="flow-num" style="background:#2563eb">1</span> Unrealized Gain</h4>
+        <code>(Shares &times; Current Price) &minus; (Shares &times; Avg Cost)</code><br/>
+        <span style="font-size:12px; color: var(--text-light)">Only positive gains are taxable. Losses are ignored for this calculation.</span>
+      </div>
+      <div class="flow-card box-purple">
+        <h4><span class="flow-num" style="background:#7c3aed">2</span> Determine Tax Rate</h4>
+        Based on the <strong>acquisition date</strong>:<br/>
+        <span style="font-size:12px; color: var(--text-light)">Held &gt; 1 year = Long-term<br/>Held &le; 1 year = Short-term</span>
+      </div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-card box-green">
+        <h4><span class="flow-num" style="background:#059669">3</span> Tax Deferred per Position</h4>
+        <code>Unrealized Gain &times; Tax Rate</code><br/>
+        <span style="font-size:12px; color: var(--text-light)">Each position uses its own rate based on holding period.</span>
+      </div>
+      <div class="flow-card box-amber">
+        <h4><span class="flow-num" style="background:#d97706">4</span> Total Tax Deferral</h4>
+        <code>Sum of all per-position deferrals</code><br/>
+        <span style="font-size:12px; color: var(--text-light)">This is the total tax bill avoided through the 351 exchange.</span>
+      </div>
+    </div>
+  </div>
+
+  <h3>Tax Rates Used</h3>
+
+  <table>
+    <tr><th>Holding Period</th><th>Classification</th><th>Federal Rate</th><th>NIIT</th><th>Combined</th></tr>
+    <tr>
+      <td>&gt; 1 year</td>
+      <td><span class="badge badge-green">Long-term</span></td>
+      <td>20%</td>
+      <td>3.8%</td>
+      <td><strong>23.8%</strong></td>
+    </tr>
+    <tr>
+      <td>&le; 1 year</td>
+      <td><span class="badge badge-red">Short-term</span></td>
+      <td>37%</td>
+      <td>3.8%</td>
+      <td><strong>40.8%</strong></td>
+    </tr>
+  </table>
+
+  <div class="callout callout-yellow">
+    <span class="callout-icon">&#128221;</span>
+    <div>
+      <strong>Note:</strong> These are the maximum federal rates. Actual rates depend on the investor's income bracket. State taxes are not included in this calculator. The 3.8% NIIT (Net Investment Income Tax) applies to taxpayers with income above $200,000 (single) or $250,000 (married).
+    </div>
+  </div>
+
+  <hr />
+
+  <!-- ===== SECTION: ARCHITECTURE ===== -->
+  <h2>Technical Architecture</h2>
+
+  <table>
+    <tr><th>Layer</th><th>Technology</th></tr>
+    <tr><td>Framework</td><td>React 19 + Vite</td></tr>
+    <tr><td>Styling</td><td>Tailwind CSS v4</td></tr>
+    <tr><td>State</td><td>React hooks (useState, useMemo, useCallback)</td></tr>
+    <tr><td>ETF Data</td><td>Static JSON (top 10 holdings per ETF + residual weight)</td></tr>
+    <tr><td>API Calls</td><td>None &mdash; fully client-side, no backend</td></tr>
+  </table>
+
+  <h3>Key Files</h3>
+
+  <table>
+    <tr><th>File</th><th>Purpose</th></tr>
+    <tr><td><code>src/lib/calculator.js</code></td><td>Core engine: per-position gain calc, look-through algorithm, 25/50 rule test, tax deferral with ST/LT rates</td></tr>
+    <tr><td><code>src/data/etfHoldings.js</code></td><td>Static ETF holdings data (SPY, QQQ, VOO, VTI, IWM, DIA) + ticker-to-issuer map (~80 tickers)</td></tr>
+    <tr><td><code>src/hooks/usePortfolio.js</code></td><td>Position CRUD state management + portfolio name</td></tr>
+    <tr><td><code>src/hooks/useEligibility.js</code></td><td>Memoized calculation results derived from positions</td></tr>
+    <tr><td><code>src/components/PortfolioForm/</code></td><td>Input form: position rows, add/clear/calculate buttons</td></tr>
+    <tr><td><code>src/components/Results/</code></td><td>Results display: tax summary, eligibility badge, rule cards, issuer breakdown table</td></tr>
+  </table>
+
+  <details>
+    <summary>Issuer consolidation logic</summary>
+    <div>
+      <p>Multiple tickers can map to the same issuer. For example, <code>GOOGL</code> and <code>GOOG</code> both map to "Alphabet Inc.", and <code>BRK.A</code> / <code>BRK.B</code> both map to "Berkshire Hathaway Inc." The calculator uses a <code>TICKER_TO_ISSUER</code> map so that when the same company appears via direct holdings and via multiple ETFs, their exposures aggregate correctly.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>The "Other" bucket in ETF look-through</summary>
+    <div>
+      <p>We store the top 10 holdings per ETF. For SPY with 504 holdings, the remaining ~62% of weight goes into an "Other (SPY)" bucket. This bucket never triggers the 25% rule because each underlying position is individually tiny. It ensures the full 100% of the ETF's value is accounted for.</p>
+    </div>
+  </details>
+
+  <hr />
+
+  <!-- ===== SECTION: LIMITATIONS ===== -->
+  <h2>Limitations &amp; Assumptions</h2>
+
+  <ul>
+    <li><strong>No live prices</strong> &mdash; users manually enter current price. A future version could integrate a market data API.</li>
+    <li><strong>Static ETF data</strong> &mdash; holdings weights are approximate and may become stale. Based on early 2026 data.</li>
+    <li><strong>Maximum federal rates only</strong> &mdash; the calculator uses 23.8% (LT) and 40.8% (ST) as top-bracket rates. Actual rates vary by income.</li>
+    <li><strong>No state tax</strong> &mdash; state capital gains taxes are not included.</li>
+    <li><strong>Simplified look-through</strong> &mdash; only top 10 ETF holdings are modeled individually; the rest are lumped into "Other."</li>
+    <li><strong>No 80% control test</strong> &mdash; the calculator checks the 25/50 rule but does not verify the 80% ownership control requirement for the receiving ETF.</li>
+  </ul>
+
+  <div class="callout callout-red">
+    <span class="callout-icon">&#9888;&#65039;</span>
+    <div>
+      <strong>Disclaimer:</strong> This tool is for educational and planning purposes only. It does not constitute tax, legal, or investment advice. Always consult a qualified tax professional before proceeding with any Section 351 exchange.
+    </div>
+  </div>
+
+  <hr />
+
+  <p style="color: var(--text-lighter); font-size: 13px; text-align: center; margin-top: 40px;">
+    351 Exchange Eligibility Calculator &middot; Built with React + Vite + Tailwind CSS
+  </p>
+
+</div>
+
+</body>
+</html>
