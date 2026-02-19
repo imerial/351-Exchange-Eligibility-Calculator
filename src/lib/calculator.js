@@ -59,7 +59,16 @@ export function calculateEligibility(positions) {
     longTerm: p.longTerm,
     taxRate: p.taxRate,
     taxDeferred: p.taxDeferred,
+    date: p.date,
+    accountId: p.accountId,
+    accountName: p.accountName,
   }));
+
+  // ST/LT breakdowns for Account Summary
+  const longTermGain = normalizedPositions.filter((p) => p.longTerm).reduce((s, p) => s + p.unrealizedGain, 0);
+  const shortTermGain = normalizedPositions.filter((p) => !p.longTerm).reduce((s, p) => s + p.unrealizedGain, 0);
+  const longTermTaxDeferred = normalizedPositions.filter((p) => p.longTerm).reduce((s, p) => s + p.taxDeferred, 0);
+  const shortTermTaxDeferred = normalizedPositions.filter((p) => !p.longTerm).reduce((s, p) => s + p.taxDeferred, 0);
 
   // Issuer look-through for diversification test
   const issuerMap = new Map();
@@ -129,6 +138,10 @@ export function calculateEligibility(positions) {
     totalCostBasis,
     totalUnrealizedGain,
     estimatedTaxDeferral: totalTaxDeferred,
+    longTermGain,
+    shortTermGain,
+    longTermTaxDeferred,
+    shortTermTaxDeferred,
     positionBreakdown,
     issuers,
     rule25: {
@@ -173,6 +186,10 @@ function createEmptyResult() {
     totalCostBasis: 0,
     totalUnrealizedGain: 0,
     estimatedTaxDeferral: 0,
+    longTermGain: 0,
+    shortTermGain: 0,
+    longTermTaxDeferred: 0,
+    shortTermTaxDeferred: 0,
     positionBreakdown: [],
     issuers: [],
     rule25: { passed: true, violations: [], largestIssuer: null },

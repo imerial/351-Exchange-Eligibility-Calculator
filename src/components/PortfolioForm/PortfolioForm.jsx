@@ -1,5 +1,6 @@
 import PositionRow from "./PositionRow";
 import AddPositionButton from "./AddPositionButton";
+import CsvImportButton from "./CsvImportButton";
 
 export default function PortfolioForm({
   positions,
@@ -10,6 +11,7 @@ export default function PortfolioForm({
   onAdd,
   onReset,
   onCalculate,
+  onImport,
   apiKey,
 }) {
   return (
@@ -63,8 +65,9 @@ export default function PortfolioForm({
         </div>
 
         {/* Action buttons */}
-        <div className="mt-5 flex items-center gap-3">
+        <div className="mt-5 flex items-center gap-3 flex-wrap">
           <AddPositionButton onClick={onAdd} />
+          <CsvImportButton onImport={onImport} />
 
           <button
             onClick={onReset}

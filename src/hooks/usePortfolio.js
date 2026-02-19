@@ -40,6 +40,15 @@ export function usePortfolio() {
     setPortfolioName("Tax Preview");
   }, []);
 
+  const importPositions = useCallback((newPositions, mode = "replace") => {
+    const stamped = newPositions.map((p) => ({ ...p, id: String(nextId++) }));
+    if (mode === "replace") {
+      setPositions(stamped.length > 0 ? stamped : [createPosition()]);
+    } else {
+      setPositions((prev) => [...prev, ...stamped]);
+    }
+  }, []);
+
   return {
     positions,
     portfolioName,
@@ -48,5 +57,6 @@ export function usePortfolio() {
     updatePosition,
     removePosition,
     resetPortfolio,
+    importPositions,
   };
 }

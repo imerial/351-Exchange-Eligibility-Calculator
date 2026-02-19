@@ -14,9 +14,11 @@ function App() {
     updatePosition,
     removePosition,
     resetPortfolio,
+    importPositions,
   } = usePortfolio();
 
   const result = useEligibility(positions);
+  const hasAccounts = positions.some((p) => p.accountId);
   const [isCalculated, setIsCalculated] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const apiKey = "d6bmns9r01qp4li02s10d6bmns9r01qp4li02s1g";
@@ -44,12 +46,14 @@ function App() {
         onAdd={addPosition}
         onReset={handleReset}
         onCalculate={handleCalculate}
+        onImport={importPositions}
         apiKey={apiKey}
       />
       <ResultsPanel
         result={result}
         isCalculated={isCalculated}
         toast={showToast ? { onClose: () => setShowToast(false) } : null}
+        hasAccounts={hasAccounts}
       />
     </Layout>
   );

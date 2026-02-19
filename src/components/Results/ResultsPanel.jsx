@@ -1,21 +1,32 @@
+import { useState } from "react";
 import EligibilityBadge from "./EligibilityBadge";
 import RuleCard from "./RuleCard";
 import IssuerBreakdownTable from "./IssuerBreakdownTable";
 import TaxDeferralSummary from "./TaxDeferralSummary";
+import TabBar from "./TabBar";
+import AccountSummaryTab from "./AccountSummaryTab";
+import CsvExportButton from "./CsvExportButton";
 import { formatPercent } from "../../lib/formatters";
 
-export default function ResultsPanel({ result, isCalculated, toast }) {
+export default function ResultsPanel({ result, isCalculated, toast, hasAccounts }) {
+  const [activeTab, setActiveTab] = useState("deferral");
+
+  const showResults = isCalculated && result && result.totalValue > 0;
+
   return (
     <div className="lg:col-span-5">
       <div className="rounded-2xl border border-[var(--color-dark-border)] bg-[var(--color-dark-800)] p-6 shadow-xl relative">
         {/* Header */}
-        <div className="mb-5 flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/20">
-            <svg className="h-5 w-5 text-emerald-400" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-            </svg>
+        <div className="mb-5 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/20">
+              <svg className="h-5 w-5 text-emerald-400" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+              </svg>
+            </div>
+            <h2 className="text-lg font-bold text-white">Estimated Tax Deferral</h2>
           </div>
-          <h2 className="text-lg font-bold text-white">Estimated Tax Deferral</h2>
+          {showResults && <CsvExportButton result={result} />}
         </div>
 
         {/* Toast notification */}
@@ -30,7 +41,7 @@ export default function ResultsPanel({ result, isCalculated, toast }) {
           </div>
         )}
 
-        {!isCalculated || !result || result.totalValue === 0 ? (
+        {!showResults ? (
           <div className="flex min-h-48 items-center justify-center rounded-xl border border-dashed border-[var(--color-dark-400)] p-8">
             <div className="text-center">
               <svg className="mx-auto mb-3 h-10 w-10 text-gray-600" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
@@ -45,48 +56,56 @@ export default function ResultsPanel({ result, isCalculated, toast }) {
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
-            <TaxDeferralSummary
-              totalValue={result.totalValue}
-              totalCostBasis={result.totalCostBasis}
-              unrealizedGain={result.totalUnrealizedGain}
-              estimatedDeferral={result.estimatedTaxDeferral}
-              positionBreakdown={result.positionBreakdown}
-            />
+          <>
+            <TabBar activeTab={activeTab} onTabChange={setActiveTab} />
 
-            <EligibilityBadge passed={result.overallPass} />
+            {activeTab === "deferral" ? (
+              <div className="space-y-4">
+                <TaxDeferralSummary
+                  totalValue={result.totalValue}
+                  totalCostBasis={result.totalCostBasis}
+                  unrealizedGain={result.totalUnrealizedGain}
+                  estimatedDeferral={result.estimatedTaxDeferral}
+                  positionBreakdown={result.positionBreakdown}
+                />
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <RuleCard
-                title="25% Rule"
-                passed={result.rule25.passed}
-                description="No single issuer can exceed 25% of portfolio value"
-                currentValue={result.rule25.largestIssuer?.effectiveWeight || 0}
-                limit={0.25}
-                violations={result.rule25.violations}
-                details={
-                  result.rule25.largestIssuer
-                    ? `Largest: ${result.rule25.largestIssuer.issuer} at ${formatPercent(result.rule25.largestIssuer.effectiveWeight)}`
-                    : null
-                }
-              />
-              <RuleCard
-                title="50% Rule"
-                passed={result.rule50.passed}
-                description="Top 5 issuers combined cannot exceed 50%"
-                currentValue={result.rule50.topFiveWeight}
-                limit={0.5}
-                violations={
-                  !result.rule50.passed
-                    ? [{ issuer: "Top 5 combined", weight: result.rule50.topFiveWeight, excessWeight: result.rule50.excessWeight }]
-                    : []
-                }
-                details={`Top 5 combined: ${formatPercent(result.rule50.topFiveWeight)}`}
-              />
-            </div>
+                <EligibilityBadge passed={result.overallPass} />
 
-            <IssuerBreakdownTable issuers={result.issuers} />
-          </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <RuleCard
+                    title="25% Rule"
+                    passed={result.rule25.passed}
+                    description="No single issuer can exceed 25% of portfolio value"
+                    currentValue={result.rule25.largestIssuer?.effectiveWeight || 0}
+                    limit={0.25}
+                    violations={result.rule25.violations}
+                    details={
+                      result.rule25.largestIssuer
+                        ? `Largest: ${result.rule25.largestIssuer.issuer} at ${formatPercent(result.rule25.largestIssuer.effectiveWeight)}`
+                        : null
+                    }
+                  />
+                  <RuleCard
+                    title="50% Rule"
+                    passed={result.rule50.passed}
+                    description="Top 5 issuers combined cannot exceed 50%"
+                    currentValue={result.rule50.topFiveWeight}
+                    limit={0.5}
+                    violations={
+                      !result.rule50.passed
+                        ? [{ issuer: "Top 5 combined", weight: result.rule50.topFiveWeight, excessWeight: result.rule50.excessWeight }]
+                        : []
+                    }
+                    details={`Top 5 combined: ${formatPercent(result.rule50.topFiveWeight)}`}
+                  />
+                </div>
+
+                <IssuerBreakdownTable issuers={result.issuers} />
+              </div>
+            ) : (
+              <AccountSummaryTab result={result} hasAccounts={hasAccounts} />
+            )}
+          </>
         )}
       </div>
     </div>
